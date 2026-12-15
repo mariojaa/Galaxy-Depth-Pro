@@ -1,6 +1,8 @@
 name: Build Galaxy Depth Pro
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -24,7 +26,7 @@ jobs:
           cd /tmp/wff/third_party/wff
           chmod +x gradlew
           ./gradlew :specification:validator:executable-jar
-          java -jar specification/validator/build/libs/wff-validator.jar 2 --stop-on-fail "$GITHUB_WORKSPACE/app/src/main/res/raw/watchface.xml"
+          java -jar specification/validator/build/libs/wff-validator.jar 2 "$GITHUB_WORKSPACE/app/src/main/res/raw/watchface.xml"
       - run: gradle :app:assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk Galaxy-Depth-Pro.apk
       - uses: actions/upload-artifact@v4
