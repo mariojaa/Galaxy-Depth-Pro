@@ -1,1 +1,1 @@
-<WatchFaceInfo><Preview value="@drawable/preview"/><Category value="CATEGORY_DIGITAL"/></WatchFaceInfo>
+<WatchFaceInfo><Preview value="@drawable/preview"/><Category value="CATEGORY_DIGITAL"/><Editable value="true"/><MultipleInstancesAllowed value="true"/></WatchFaceInfo>
