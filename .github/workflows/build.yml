@@ -1,8 +1,6 @@
 name: Build Galaxy Depth Pro
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -20,6 +18,13 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Validate Watch Face Format
+        run: |
+          git clone --depth 1 https://github.com/google/watchface.git /tmp/wff
+          cd /tmp/wff/third_party/wff
+          chmod +x gradlew
+          ./gradlew :specification:validator:executable-jar
+          java -jar specification/validator/build/libs/wff-validator.jar 2 --stop-on-fail "$GITHUB_WORKSPACE/app/src/main/res/raw/watchface.xml"
       - run: gradle :app:assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk Galaxy-Depth-Pro.apk
       - uses: actions/upload-artifact@v4
