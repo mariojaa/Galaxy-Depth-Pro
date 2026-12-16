@@ -58,7 +58,7 @@ for name in ("classic","minimal","fitness","elegant"):
     if name=="classic":
         # Reference: broad recessed graphite dial, no minute ticks or digital clock.
         # Independent high resolution background, scaled to the WFF canvas.
-        size=1024
+        size=2048
         im=Image.new("RGBA",(size,size))
         pixels=[]
         for y in range(size):
@@ -68,13 +68,16 @@ for name in ("classic","minimal","fitness","elegant"):
                 if q>1:
                     pixels.append((0,0,0,0)); continue
                 # Broad graphite upper plane, recessed central floor and directional bevel.
-                t=max(0,min(1,(q-0.635)/0.035))
+                t=max(0,min(1,(q-0.615)/0.075))
                 t=t*t*(3-2*t)
-                floor=31+12*ny
-                outer=35-22*ny-5*q*q
-                wall=math.exp(-((q-0.65)/0.019)**2)*(-2-3*ny/max(q,0.01))
-                v=round(max(5,min(75,floor*(1-t)+outer*t+wall)))
-                pixels.append((v,v,v+1,255))
+                direction=ny/max(q,0.01)
+                floor=30+21*ny
+                outer=52-29*ny-7*q*q
+                # Upper inner wall catches shadow; lower bevel catches reflected light.
+                wall=math.exp(-((q-0.642)/0.026)**2)*(24*direction-8)
+                lip=math.exp(-((q-0.692)/0.012)**2)*(5-8*direction)
+                v=round(max(5,min(95,floor*(1-t)+outer*t+wall+lip)))
+                pixels.append((max(0,v-2),v,min(255,v+5),255))
         im.putdata(pixels)
         assets=Path("app/src/classic/res/drawable-nodpi");assets.mkdir(parents=True,exist_ok=True);im.save(assets/"classic_relief.png")
         bg=part(scene,"PartImage",x=0,y=0,width=432,height=432);part(bg,"Variant",mode="AMBIENT",target="alpha",value=0);part(bg,"Image",resource="classic_relief")
