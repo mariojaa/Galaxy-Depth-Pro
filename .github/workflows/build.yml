@@ -25,6 +25,8 @@ jobs:
           python3 -m pip install Pillow
           python3 tools/generate_icons.py
           python3 tools/generate_collection.py
+          python3 tools/generate_themes.py
+          python3 tools/test_themes.py
       - name: Validate Watch Face Format
         run: |
           git clone --depth 1 https://github.com/google/watchface.git /tmp/wff
@@ -32,7 +34,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :specification:validator:executable-jar
           set -o pipefail
-          for face in main classic minimal fitness elegant; do
+          for face in main classic minimal fitness elegant imf vendetta horizon avengers; do
             java -jar specification/validator/build/libs/wff-validator.jar 2 "$GITHUB_WORKSPACE/app/src/$face/res/raw/watchface.xml" 2>&1 | tee /tmp/wff-$face.log
             grep -q 'PASSED' /tmp/wff-$face.log
             if grep -Eq 'FAILED|SEVERE' /tmp/wff-$face.log; then exit 1; fi
@@ -41,11 +43,21 @@ jobs:
       - name: Package collection
         run: |
           mkdir -p dist
-          for face in depth classic minimal fitness elegant; do
+          for face in depth classic minimal fitness elegant imf vendetta horizon avengers; do
             cp "app/build/outputs/apk/$face/debug/app-$face-debug.apk" "dist/Galaxy-$face.apk"
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: Galaxy-Depth-Collection-2.0
+          name: Galaxy-Depth-Collection-9-Faces
           path: dist/*.apk
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Delphi-Tematicos-4-APKs
+          path: |
+            dist/Galaxy-imf.apk
+            dist/Galaxy-vendetta.apk
+            dist/Galaxy-horizon.apk
+            dist/Galaxy-avengers.apk
           if-no-files-found: error

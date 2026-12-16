@@ -10,5 +10,10 @@ android {
   create("minimal") { dimension = "face"; applicationIdSuffix = ".minimal"; resValue("string", "collection_name", "Minimal Edge") }
   create("fitness") { dimension = "face"; applicationIdSuffix = ".fitness"; resValue("string", "collection_name", "Fitness Ring") }
   create("elegant") { dimension = "face"; applicationIdSuffix = ".elegant"; resValue("string", "collection_name", "Elegant Analog") }
+  create("imf") { dimension = "face"; applicationIdSuffix = ".imf"; resValue("string", "collection_name", "Missão Impossível") }
+  create("vendetta") { dimension = "face"; applicationIdSuffix = ".vendetta"; resValue("string", "collection_name", "V de Vingança") }
+  create("horizon") { dimension = "face"; applicationIdSuffix = ".horizon"; resValue("string", "collection_name", "Cosmic Horizon") }
+  create("avengers") { dimension = "face"; applicationIdSuffix = ".avengers"; resValue("string", "collection_name", "Avengers") }
  }
 }
+
