@@ -17,7 +17,16 @@ def render(kind):
             c=tuple(round(a+(b-a)*t) for a,b in zip(top,bottom))
             ld.line((box[0],y,box[2],y),fill=c+(255,))
         im.paste(layer,(0,0),mask)
-    if kind=="battery":
+    if kind=="heart":
+        mask=Image.new("L",(S,S)); m=ImageDraw.Draw(mask)
+        m.ellipse((32,40,212,222),fill=255); m.ellipse((172,40,352,222),fill=255)
+        m.polygon([(40,145),(344,145),(192,345)],fill=255)
+        layer=Image.new("RGBA",(S,S)); ld=ImageDraw.Draw(layer)
+        for y in range(S):
+            t=y/(S-1); ld.line((0,y,S,y),fill=(int(255-100*t),int(100-85*t),int(120-85*t),255))
+        im.paste(layer,(0,0),mask)
+        d.line([(85,174),(142,174),(161,135),(189,228),(215,161),(233,174),(299,174)],fill=(255,232,234),width=12,joint="curve")
+    elif kind=="battery":
         shape((35,100,325,285),(235,240,248),(60,69,79),35)
         shape((325,151,355,234),(200,210,220),(70,80,90),10)
         shape((48,113,312,272),(20,28,35),(7,12,17),24)
@@ -43,7 +52,7 @@ def render(kind):
             for k in range(5):
                 shape((x+23,y+30+k*31,x+83,y+44+k*31),(181,246,207),(51,142,98),6)
     return im
-for kind in ("steps","sun","calendar","battery"):
+for kind in ("steps","sun","calendar","battery","heart"):
     im=render(kind)
     im.save(OUT/f"depth_{kind}.png",optimize=True)
     gray=ImageOps.grayscale(im.convert("RGB")).convert("RGBA")
