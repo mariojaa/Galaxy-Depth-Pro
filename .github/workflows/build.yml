@@ -20,6 +20,10 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Generate high-resolution icon assets
+        run: |
+          python3 -m pip install Pillow
+          python3 tools/generate_icons.py
       - name: Validate Watch Face Format
         run: |
           git clone --depth 1 https://github.com/google/watchface.git /tmp/wff
