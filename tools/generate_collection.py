@@ -12,7 +12,7 @@ def text(parent,x,y,w,h,size,value,color="#FFFFFF"):
 def clock(parent,x,y,w,h,size):
     c=part(parent,"DigitalClock",x=x,y=y,width=w,height=h)
     t=part(c,"TimeText",x=0,y=0,width=w,height=h,format="hh:mm",hourFormat="SYNC_TO_DEVICE",align="CENTER")
-    part(t,"Font",family="sans-serif-thin",size=size,color="#FFFFFF")
+    part(t,"Font",family="SYNC_TO_DEVICE",size=size,color="#FFFFFF")
 def ring(parent,r,stroke,thickness):
     d=part(parent,"PartDraw",x=0,y=0,width=432,height=432)
     part(d,"Variant",mode="AMBIENT",target="alpha",value=0)
@@ -32,6 +32,16 @@ def ticks(parent,count,color):
 def move(slot,x,y):
     slot.set("x",str(x));slot.set("y",str(y))
     return slot
+def optional(parent, key, children):
+    c=part(parent,"Condition")
+    e=part(part(c,"Expressions"),"Expression",name="show")
+    e.text="[CONFIGURATION."+key+"] == 1"
+    b=part(c,"Compare",expression="show")
+    for child in children:b.append(child)
+
+def toggle(configs,key,label,default="TRUE"):
+    if not any(c.get("id")==key for c in configs):part(configs,"BooleanConfiguration",id=key,displayName=label,defaultValue=default)
+
 for name in ("classic","minimal","fitness","elegant"):
     root=E.parse(base).getroot()
     scene=root.find("Scene")
@@ -49,7 +59,13 @@ for name in ("classic","minimal","fitness","elegant"):
         for r in range(216,134,-2):
             v=round(11+43*(216-r)/82)
             disc(scene,r,"#%02x%02x%02x"%(v,v,v))
-        disc(scene,134,"#202020")
+        disc(scene,137,"#111113")
+        for r in range(136,119,-1):
+            v=round(24+9*(136-r)/17)
+            disc(scene,r,"#%02x%02x%02x"%(v,v,v))
+        toggle(configs,"digital","digital_label","FALSE")
+        tmp=E.Element("tmp");clock(tmp,106,82,220,58,44)
+        optional(scene,"digital",list(tmp))
         scene.append(move(slots["3"],91,215))
         scene.append(move(slots["1"],156,286))
         p=part(scene,"PartText",x=252,y=206,width=92,height=24)
@@ -71,7 +87,7 @@ for name in ("classic","minimal","fitness","elegant"):
         for y,fmt in [(99,"hh"),(203,"mm")]:
             c=part(scene,"DigitalClock",x=56,y=y,width=320,height=110)
             t=part(c,"TimeText",x=0,y=0,width=320,height=110,format=fmt,hourFormat="SYNC_TO_DEVICE",align="CENTER")
-            part(t,"Font",family="sans-serif-thin",size=100,color="#FFFFFF" if fmt=="hh" else "[CONFIGURATION.theme.0]")
+            part(t,"Font",family="SYNC_TO_DEVICE",size=100,color="#FFFFFF" if fmt=="hh" else "[CONFIGURATION.theme.0]")
         scene.append(move(slots["4"],156,330))
     elif name=="fitness":
         ring(scene,209,"#163B35",12);ring(scene,190,"#253849",8)
@@ -85,6 +101,9 @@ for name in ("classic","minimal","fitness","elegant"):
         text(scene,106,108,220,26,16,"ELEGANT")
         for i,x,y in [("1",156,65),("2",275,165),("3",156,286),("4",37,165)]:scene.append(move(slots[i],x,y))
         scene.append(date);scene.append(analog);scene.append(seconds)
+    toggle(configs,"brand","brand_label","FALSE")
+    tmp=E.Element("tmp");text(tmp,106,42 if name=="classic" else 18,220,24,14,"DELPHI")
+    optional(scene,"brand",list(tmp))
     out=Path("app/src")/name/"res/raw/watchface.xml"
     out.parent.mkdir(parents=True,exist_ok=True)
     E.indent(root)
