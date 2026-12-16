@@ -52,7 +52,7 @@ for name in ("classic","minimal","fitness","elegant"):
     for child in list(scene):scene.remove(child)
     configs=root.find("UserConfigurations")
     for c in list(configs):
-        if c.get("id") in ("bezel","icons","digital") or (name in ("classic","minimal","fitness") and c.get("id")=="date") or (name not in ("classic","elegant") and c.get("id") in ("analog","seconds")):
+        if c.get("id") in ("bezel","icons","digital","brand") or (name in ("classic","minimal","fitness") and c.get("id")=="date") or (name not in ("classic","elegant") and c.get("id") in ("analog","seconds")):
             configs.remove(c)
     if name=="classic":
         # Reference: broad recessed graphite dial, no minute ticks or digital clock.
