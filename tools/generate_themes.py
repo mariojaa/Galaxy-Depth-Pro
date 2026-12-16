@@ -96,9 +96,32 @@ def make_assets(name,cfg,out):
     for y in range(n):
         for x in range(n):
             r=math.hypot((x-n/2)/(n/2),(y-n/2)/(n/2))
-            a=round(80*math.exp(-5*r*r)*max(0,1-r))
+            a=round(245*math.exp(-3*r*r)*max(0,1-r))
             pixels.append((*color,a))
     glow.putdata(pixels); glow.save(out/"theme_glow.png")
+    # Transparent moving foreground, distinct from the static artwork.
+    fx=Image.new("RGBA",(432,432)); d=ImageDraw.Draw(fx)
+    if name=="avengers":
+        for i in range(12):
+            angle=i*30
+            d.arc((159,125,273,239),angle,angle+15,fill=(70,225,255,245),width=5)
+            d.arc((170,136,262,228),angle+10,angle+22,fill=(200,250,255,220),width=3)
+    elif name=="imf":
+        for i in range(16):
+            a=i*math.pi/8
+            d.line((216+9*math.cos(a),216+9*math.sin(a),216+25*math.cos(a),216+25*math.sin(a)),fill=(255,130+i*7,35,240),width=2)
+        d.ellipse((210,210,222,222),fill=(255,255,200,255))
+    elif name=="vendetta":
+        for i in range(32):
+            a=i*2.39996;r=8+i*1.2
+            x=216+r*math.cos(a);y=216+r*math.sin(a)
+            d.line((x,y,x+8*math.cos(a),y+8*math.sin(a)),fill=(255,90+i*4,25,245),width=2)
+    else:
+        for i in range(8):
+            a=i*math.pi/4
+            d.line((216+5*math.cos(a),216+5*math.sin(a),216+35*math.cos(a),216+35*math.sin(a)),fill=(255,220,130,200),width=2)
+        d.ellipse((210,210,222,222),fill=(255,250,210,255))
+    fx.save(out/"theme_motion.png")
     # Translucent black feathered shading beneath dynamic fields; no static digits.
     shade=Image.new("RGBA",(432,432)); mask=Image.new("L",shade.size); d=ImageDraw.Draw(mask)
     from PIL import ImageFilter
@@ -141,6 +164,24 @@ def generate(name,cfg):
     gx,gy,gr=cfg["glow"]
     fx=add(if_config(art,"effects","TRUE"),"Group",name="Lighting",x=0,y=0,width=432,height=432)
     photo(fx,"theme_glow",gx-gr,gy-gr,2*gr,2*gr,animate=True)
+    # Use second-driven transforms with conspicuous displacement, not just a faint halo.
+    motion=photo(fx,"theme_motion")
+    if name=="avengers":
+        # Rotate about the reactor center (216,182), not the watch center.
+        motion.set("pivotX","0.5"); motion.set("pivotY",str(182/432))
+        tr=E.Element("Transform",target="angle",value="[SECOND]*6")
+        motion.insert(1,tr)
+        add(tr,"Animation",duration="0.9",interpolation="LINEAR")
+    else:
+        expressions={
+            "imf":("114-([SECOND] % 10)*8","74"),
+            "vendetta":("([SECOND] % 12)*9-35","-65+abs(([SECOND] % 12)-6)*13"),
+            "horizon":("([SECOND] % 12)*8-44","32")
+        }
+        for target,value in zip(("x","y"),expressions[name]):
+            tr=E.Element("Transform",target=target,value=value)
+            motion.insert(1,tr)
+            add(tr,"Animation",duration="0.9",interpolation="LINEAR")
     if name=="vendetta":
         sparks=add(fx,"PartDraw",x=0,y=0,width=432,height=432)
         add(sparks,"Variant",mode="AMBIENT",target="alpha",value=0)
