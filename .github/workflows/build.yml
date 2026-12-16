@@ -26,7 +26,10 @@ jobs:
           cd /tmp/wff/third_party/wff
           chmod +x gradlew
           ./gradlew :specification:validator:executable-jar
-          java -jar specification/validator/build/libs/wff-validator.jar 2 "$GITHUB_WORKSPACE/app/src/main/res/raw/watchface.xml"
+          set -o pipefail
+          java -jar specification/validator/build/libs/wff-validator.jar 2 "$GITHUB_WORKSPACE/app/src/main/res/raw/watchface.xml" 2>&1 | tee /tmp/wff-validation.log
+          grep -q "PASSED" /tmp/wff-validation.log
+          if grep -Eq "FAILED|SEVERE" /tmp/wff-validation.log; then exit 1; fi
       - run: gradle :app:assembleDebug
       - run: cp app/build/outputs/apk/debug/app-debug.apk Galaxy-Depth-Pro.apk
       - uses: actions/upload-artifact@v4
