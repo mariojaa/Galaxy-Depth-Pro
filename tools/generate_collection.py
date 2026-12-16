@@ -18,6 +18,10 @@ def ring(parent,r,stroke,thickness):
     part(d,"Variant",mode="AMBIENT",target="alpha",value=0)
     a=part(d,"Ellipse",x=216-r,y=216-r,width=2*r,height=2*r)
     part(a,"Stroke",color=stroke,thickness=thickness)
+def disc(parent,r,color):
+    d=part(parent,"PartDraw",x=0,y=0,width=432,height=432)
+    part(d,"Variant",mode="AMBIENT",target="alpha",value=0)
+    part(part(d,"Ellipse",x=216-r,y=216-r,width=2*r,height=2*r),"Fill",color=color)
 def ticks(parent,count,color):
     d=part(parent,"PartDraw",x=0,y=0,width=432,height=432)
     for i in range(count):
@@ -38,26 +42,42 @@ for name in ("classic","minimal","fitness","elegant"):
     for child in list(scene):scene.remove(child)
     configs=root.find("UserConfigurations")
     for c in list(configs):
-        if c.get("id") in ("bezel","icons","digital") or (name!="elegant" and c.get("id") in ("analog","seconds")):
+        if c.get("id") in ("bezel","icons","digital") or (name in ("classic","minimal","fitness") and c.get("id")=="date") or (name not in ("classic","elegant") and c.get("id") in ("analog","seconds")):
             configs.remove(c)
     if name=="classic":
-        ring(scene,210,"#26313B",8);ticks(scene,60,"[CONFIGURATION.theme.0]")
-        text(scene,106,131,220,25,14,"CLASSIC")
-        clock(scene,86,164,260,82,60)
-        scene.append(date)
-        for i,x,y in [("1",156,57),("2",278,272),("3",156,330),("4",34,272)]:scene.append(move(slots[i],x,y))
+        # Reference: broad recessed graphite dial, no minute ticks or digital clock.
+        for r in range(216,112,-2):
+            v=round(11+43*(216-r)/104)
+            disc(scene,r,"#%02x%02x%02x"%(v,v,v))
+        disc(scene,113,"#202020")
+        scene.append(move(slots["3"],91,215))
+        scene.append(move(slots["1"],156,286))
+        p=part(scene,"PartText",x=252,y=206,width=92,height=24)
+        f=part(part(p,"Text",align="CENTER"),"Font",family="SYNC_TO_DEVICE",size=16,color="#F47B50")
+        t=part(f,"Template");t.text="%s";part(t,"Parameter",expression="[DAY_OF_WEEK_S]")
+        p=part(scene,"PartText",x=252,y=230,width=92,height=32)
+        f=part(part(p,"Text",align="CENTER"),"Font",family="SYNC_TO_DEVICE",size=27,color="#FFFFFF")
+        t=part(f,"Template");t.text="%s";part(t,"Parameter",expression="[DAY]")
+        for h in analog.iter("HourHand"):
+            h.attrib.update(resource="classic_hour",x="204",y="112",width="24",height="104",pivotX="0.5",pivotY="1",tintColor="[CONFIGURATION.theme.0]")
+        for h in analog.iter("MinuteHand"):
+            h.attrib.update(resource="classic_minute",x="205",y="31",width="22",height="185",pivotX="0.5",pivotY="1",tintColor="[CONFIGURATION.theme.0]")
+        for h in seconds.iter("SecondHand"):
+            h.attrib.update(resource="second_hand",x="214",y="24",width="4",height="192",pivotX="0.5",pivotY="1",tintColor="#F47B50")
+        scene.append(analog);scene.append(seconds)
     elif name=="minimal":
-        ring(scene,210,"[CONFIGURATION.theme.0]",3)
-        text(scene,106,83,220,32,18,"MINIMAL EDGE")
-        clock(scene,36,125,360,122,84)
-        scene.append(date)
-        for i,x,y in [("1",40,292),("2",272,292),("3",156,344),("4",156,42)]:scene.append(move(slots[i],x,y))
+        text(scene,86,60,260,32,20,"MINIMAL EDGE","[CONFIGURATION.theme.0]")
+        # Stacked digital hours and minutes, no analog bezel.
+        for y,fmt in [(99,"hh"),(203,"mm")]:
+            c=part(scene,"DigitalClock",x=56,y=y,width=320,height=110)
+            t=part(c,"TimeText",x=0,y=0,width=320,height=110,format=fmt,hourFormat="SYNC_TO_DEVICE",align="CENTER")
+            part(t,"Font",family="sans-serif-thin",size=100,color="#FFFFFF" if fmt=="hh" else "[CONFIGURATION.theme.0]")
+        scene.append(move(slots["4"],156,330))
     elif name=="fitness":
-        ring(scene,210,"#1B3034",10);ring(scene,195,"#365C62",4)
-        text(scene,106,56,220,28,17,"FITNESS RING")
-        clock(scene,96,164,240,78,54)
-        scene.append(date)
-        for i,x,y in [("1",156,89),("2",279,174),("3",156,303),("4",33,174)]:scene.append(move(slots[i],x,y))
+        ring(scene,209,"#163B35",12);ring(scene,190,"#253849",8)
+        text(scene,106,54,220,26,16,"FITNESS RING","#61E6AD")
+        clock(scene,96,87,240,72,56)
+        for i,x,y in [("1",156,160),("2",257,236),("3",156,302),("4",55,236)]:scene.append(move(slots[i],x,y))
     else:
         ring(scene,210,"#AE8753",8);ticks(scene,60,"[CONFIGURATION.theme.0]")
         for v,x,y in [("12",176,26),("3",359,191),("6",176,365),("9",0,191)]:
