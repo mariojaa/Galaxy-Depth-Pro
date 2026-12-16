@@ -59,24 +59,30 @@ for name in ("classic","minimal","fitness","elegant"):
         # Reference: broad recessed graphite dial, no minute ticks or digital clock.
         # Independent high resolution background, scaled to the WFF canvas.
         size=1024
-        im=Image.new("RGBA",(size,size),(0,0,0,0)); d=ImageDraw.Draw(im)
-        for rad in range(size//2,0,-1):
-            q=rad/(size/2)
-            v=round(12+40*math.sin(math.pi*(1-q)/0.76)) if q>0.62 else round(17+12*q/0.62)
-            v=max(8,min(55,v)); d.ellipse((size//2-rad,size//2-rad,size//2+rad-1,size//2+rad-1),fill=(v,v,v+2,255))
+        im=Image.new("RGBA",(size,size))
+        pixels=[]
+        for y in range(size):
+            for x in range(size):
+                nx=(x+0.5-size/2)/(size/2); ny=(y+0.5-size/2)/(size/2)
+                q=math.hypot(nx,ny)
+                if q>1:
+                    pixels.append((0,0,0,0)); continue
+                # Broad graphite upper plane, recessed central floor and directional bevel.
+                t=max(0,min(1,(q-0.61)/0.10))
+                t=t*t*(3-2*t)
+                floor=24+9*ny
+                outer=34-25*ny-8*q*q
+                wall=math.exp(-((q-0.66)/0.032)**2)*(-8-18*ny/max(q,0.01))
+                v=round(max(5,min(75,floor*(1-t)+outer*t+wall)))
+                pixels.append((v,v,v+1,255))
+        im.putdata(pixels)
         assets=Path("app/src/classic/res/drawable-nodpi");assets.mkdir(parents=True,exist_ok=True);im.save(assets/"classic_relief.png")
         bg=part(scene,"PartImage",x=0,y=0,width=432,height=432);part(bg,"Variant",mode="AMBIENT",target="alpha",value=0);part(bg,"Image",resource="classic_relief")
-        for r in []:
-            v=round(11+43*(216-r)/82)
-            disc(scene,r,"#%02x%02x%02x"%(v,v,v))
-        for r in []:
-            v=round(24+9*(136-r)/17)
-            disc(scene,r,"#%02x%02x%02x"%(v,v,v))
         toggle(configs,"digital","digital_label","FALSE")
         tmp=E.Element("tmp");clock(tmp,106,82,220,58,44)
         optional(scene,"digital",list(tmp))
         scene.append(move(slots["3"],91,215))
-        scene.append(move(slots["1"],156,286))
+        scene.append(move(slots["2"],156,286))
         p=part(scene,"PartText",x=252,y=206,width=92,height=24)
         f=part(part(p,"Text",align="CENTER"),"Font",family="SYNC_TO_DEVICE",size=16,color="#F47B50")
         t=part(f,"Template");t.text="%s";part(t,"Parameter",expression="[DAY_OF_WEEK_S]")
@@ -98,6 +104,7 @@ for name in ("classic","minimal","fitness","elegant"):
             t=part(c,"TimeText",x=0,y=0,width=320,height=110,format=fmt,hourFormat="SYNC_TO_DEVICE",align="CENTER")
             part(t,"Font",family="SYNC_TO_DEVICE",size=100,color="#FFFFFF" if fmt=="hh" else "[CONFIGURATION.theme.0]")
         scene.append(move(slots["4"],156,330))
+        scene.append(move(slots["2"],156,24))
     elif name=="fitness":
         ring(scene,209,"#163B35",12);ring(scene,190,"#253849",8)
         text(scene,106,54,220,26,16,"FITNESS RING","#61E6AD")
@@ -121,3 +128,39 @@ for name in ("classic","minimal","fitness","elegant"):
     E.indent(root)
     E.ElementTree(root).write(out,encoding="utf-8",xml_declaration=True)
     print("Generated",out)
+
+# Generate individual selector thumbnails (illustrative sample data, never runtime readings).
+from PIL import ImageFont
+def preview(face):
+    n=432
+    im=Image.new("RGBA",(n,n),(0,0,0,255))
+    d=ImageDraw.Draw(im)
+    def label(x,y,value,size=24,color="white"):
+        try: font=ImageFont.truetype("DejaVuSans.ttf",size)
+        except OSError: font=ImageFont.load_default()
+        d.text((x,y),value,font=font,fill=color,anchor="mm")
+    if face=="classic":
+        im=Image.open("app/src/classic/res/drawable-nodpi/classic_relief.png").resize((n,n),Image.Resampling.LANCZOS)
+        d=ImageDraw.Draw(im)
+        label(150,240,"92");label(298,240,"28");label(298,210,"SAT",16,"#F47B50");label(216,310,"—")
+        d.line((216,216,335,88),fill="white",width=21)
+        d.line((84,93,105,114),fill="white",width=23)
+        d.line((216,216,216,408),fill="#F47B50",width=3)
+    elif face=="minimal":
+        label(216,76,"MINIMAL EDGE",20);label(216,151,"10",100);label(216,255,"08",100);label(216,365,"80%")
+    elif face=="fitness":
+        d.ellipse((7,7,425,425),outline="#163B35",width=12);d.ellipse((26,26,406,406),outline="#253849",width=8)
+        label(216,67,"FITNESS RING",18,"#61E6AD");label(216,122,"10:08",56);label(216,200,"3457");label(315,270,"—");label(216,335,"92");label(115,270,"80%")
+    else:
+        d.ellipse((7,7,425,425),outline="#AE8753" if face=="elegant" else "#55585D",width=8)
+        for i in range(60):
+            a=i*math.pi/30
+            d.line((216+193*math.sin(a),216-193*math.cos(a),216+207*math.sin(a),216-207*math.cos(a)),fill="#999999",width=3 if i%5==0 else 1)
+        label(216,120,"ELEGANT" if face=="elegant" else "GALAXY DEPTH",20)
+        label(216,210,"10:08",38);label(216,335,"92");label(100,230,"80%");label(332,230,"—")
+        d.line((216,216,145,160),fill="white",width=10);d.line((216,216,298,100),fill="white",width=6)
+    folder=Path("app/src")/face/"res/drawable-nodpi"
+    folder.mkdir(parents=True,exist_ok=True)
+    im.save(folder/"preview.png")
+for face in ("depth","classic","minimal","fitness","elegant"):
+    preview(face)
