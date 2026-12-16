@@ -2,6 +2,7 @@
 from pathlib import Path
 import xml.etree.ElementTree as E
 import copy, math
+from PIL import Image, ImageDraw
 base=Path("app/src/main/res/raw/watchface.xml")
 def part(parent,tag,**attrs):
     return E.SubElement(parent,tag,{k:str(v) for k,v in attrs.items()})
@@ -56,11 +57,19 @@ for name in ("classic","minimal","fitness","elegant"):
             configs.remove(c)
     if name=="classic":
         # Reference: broad recessed graphite dial, no minute ticks or digital clock.
-        for r in range(216,134,-2):
+        # Independent high resolution background, scaled to the WFF canvas.
+        size=1024
+        im=Image.new("RGBA",(size,size),(0,0,0,0)); d=ImageDraw.Draw(im)
+        for rad in range(size//2,0,-1):
+            q=rad/(size/2)
+            v=round(12+40*math.sin(math.pi*(1-q)/0.76)) if q>0.62 else round(17+12*q/0.62)
+            v=max(8,min(55,v)); d.ellipse((size//2-rad,size//2-rad,size//2+rad-1,size//2+rad-1),fill=(v,v,v+2,255))
+        assets=Path("app/src/classic/res/drawable-nodpi");assets.mkdir(parents=True,exist_ok=True);im.save(assets/"classic_relief.png")
+        bg=part(scene,"PartImage",x=0,y=0,width=432,height=432);part(bg,"Variant",mode="AMBIENT",target="alpha",value=0);part(bg,"Image",resource="classic_relief")
+        for r in []:
             v=round(11+43*(216-r)/82)
             disc(scene,r,"#%02x%02x%02x"%(v,v,v))
-        disc(scene,137,"#111113")
-        for r in range(136,119,-1):
+        for r in []:
             v=round(24+9*(136-r)/17)
             disc(scene,r,"#%02x%02x%02x"%(v,v,v))
         toggle(configs,"digital","digital_label","FALSE")
