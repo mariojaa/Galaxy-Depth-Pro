@@ -68,21 +68,25 @@ for name in ("classic","minimal","fitness","elegant"):
                 if q>1:
                     pixels.append((0,0,0,0)); continue
                 # Broad graphite upper plane, recessed central floor and directional bevel.
-                t=max(0,min(1,(q-0.61)/0.10))
+                t=max(0,min(1,(q-0.635)/0.035))
                 t=t*t*(3-2*t)
-                floor=24+9*ny
-                outer=34-25*ny-8*q*q
-                wall=math.exp(-((q-0.66)/0.032)**2)*(-8-18*ny/max(q,0.01))
+                floor=31+12*ny
+                outer=35-22*ny-5*q*q
+                wall=math.exp(-((q-0.65)/0.019)**2)*(-2-3*ny/max(q,0.01))
                 v=round(max(5,min(75,floor*(1-t)+outer*t+wall)))
                 pixels.append((v,v,v+1,255))
         im.putdata(pixels)
         assets=Path("app/src/classic/res/drawable-nodpi");assets.mkdir(parents=True,exist_ok=True);im.save(assets/"classic_relief.png")
         bg=part(scene,"PartImage",x=0,y=0,width=432,height=432);part(bg,"Variant",mode="AMBIENT",target="alpha",value=0);part(bg,"Image",resource="classic_relief")
         toggle(configs,"digital","digital_label","FALSE")
-        tmp=E.Element("tmp");clock(tmp,106,82,220,58,44)
+        tmp=E.Element("tmp");clock(tmp,106,88,220,50,36)
         optional(scene,"digital",list(tmp))
-        scene.append(move(slots["3"],91,215))
-        scene.append(move(slots["2"],156,286))
+        for sid,x,y in [("3",91,215),("2",156,286)]:
+            slot=move(slots[sid],x,y)
+            for img in slot.iter("PartImage"):
+                img.set("tintColor","#F47B50")
+            scene.append(slot)
+        configs.find("ColorConfiguration").set("defaultValue","c7")
         p=part(scene,"PartText",x=252,y=206,width=92,height=24)
         f=part(part(p,"Text",align="CENTER"),"Font",family="SYNC_TO_DEVICE",size=16,color="#F47B50")
         t=part(f,"Template");t.text="%s";part(t,"Parameter",expression="[DAY_OF_WEEK_S]")
