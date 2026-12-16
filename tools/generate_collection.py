@@ -35,7 +35,7 @@ def move(slot,x,y):
 def optional(parent, key, children):
     c=part(parent,"Condition")
     e=part(part(c,"Expressions"),"Expression",name="show")
-    e.text="[CONFIGURATION."+key+"] == 1"
+    e.text='[CONFIGURATION.'+key+'] == "TRUE"'
     b=part(c,"Compare",expression="show")
     for child in children:b.append(child)
 
@@ -101,9 +101,12 @@ for name in ("classic","minimal","fitness","elegant"):
         text(scene,106,108,220,26,16,"ELEGANT")
         for i,x,y in [("1",156,65),("2",275,165),("3",156,286),("4",37,165)]:scene.append(move(slots[i],x,y))
         scene.append(date);scene.append(analog);scene.append(seconds)
-    toggle(configs,"brand","brand_label","FALSE")
-    tmp=E.Element("tmp");text(tmp,106,42 if name=="classic" else 18,220,24,14,"DELPHI")
-    optional(scene,"brand",list(tmp))
+    brand=part(configs,"ListConfiguration",id="brand",displayName="brand_label",defaultValue="none")
+    for key,label in [("none","brand_none"),("delphi","brand_delphi"),("galaxy","brand_galaxy"),("mario","brand_mario")]:
+        part(brand,"ListOption",id=key,displayName=label)
+    for key,value in [("delphi","DELPHI"),("galaxy","GALAXY"),("mario","MARIO")]:
+        c=part(scene,"Condition");e=part(part(c,"Expressions"),"Expression",name="show");e.text='[CONFIGURATION.brand] == "'+key+'"'
+        text(part(c,"Compare",expression="show"),106,42 if name=="classic" else 18,220,24,14,value)
     out=Path("app/src")/name/"res/raw/watchface.xml"
     out.parent.mkdir(parents=True,exist_ok=True)
     E.indent(root)
