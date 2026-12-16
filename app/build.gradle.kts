@@ -2,7 +2,7 @@ plugins { id("com.android.application") version "8.7.3" }
 android {
  namespace = "com.mariojaa.galaxydepthpro"
  compileSdk = 35
- defaultConfig { applicationId = "com.mariojaa.galaxydepthpro.rebuilt"; minSdk = 34; targetSdk = 35; versionCode = 21; versionName = "2.1" }
+ defaultConfig { applicationId = "com.mariojaa.galaxydepthpro.rebuilt"; minSdk = 34; targetSdk = 35; versionCode = 22; versionName = "2.2" }
  flavorDimensions += "face"
  productFlavors {
   create("depth") { dimension = "face"; resValue("string", "collection_name", "Galaxy Depth Pro") }
