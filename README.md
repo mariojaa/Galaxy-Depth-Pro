@@ -6,15 +6,32 @@ Mostrador híbrido personalizável para Wear OS, desenvolvido por Mario Araujo, 
 ![WFF](https://img.shields.io/badge/Watch%20Face%20Format-2-blue)
 ![Android](https://img.shields.io/badge/Android-API%2034%2B-green)
 
-## Collection 2.0 — em desenvolvimento
+## Collection 2.0
 
-Cinco APKs independentes, instaláveis lado a lado: Galaxy Depth Pro, Galaxy Classic, Minimal Edge, Fitness Ring e Elegant Analog. Classic é um design original inspirado no estilo Samsung, não uma reprodução oficial. O CI gera e valida todos os XMLs antes de empacotar os cinco APKs. A aprovação estrutural não equivale à renderização física.
+Cinco APKs independentes, instaláveis lado a lado: Galaxy Depth Pro, Galaxy Classic 9, Minimal Edge, Fitness Ring e Elegant Analog. Classic é um design original inspirado no estilo Samsung, não uma reprodução oficial. O CI gera e valida todos os XMLs antes de empacotar os cinco APKs. A aprovação estrutural não equivale à renderização física.
+
+## Galeria dos cinco mostradores
+
+<table>
+<tr>
+<td align="center"><img src="docs/previews/depth.svg" width="220" alt="Galaxy Depth Pro"/><br/><b>Galaxy Depth Pro</b><br/>Híbrido, seis coroas e 30 cores.</td>
+<td align="center"><img src="docs/previews/classic.svg" width="220" alt="Galaxy Classic 9"/><br/><b>Galaxy Classic 9</b><br/>Ponteiro das horas flutuante, minutos brancos e segundos laranja.</td>
+<td align="center"><img src="docs/previews/minimal.svg" width="220" alt="Minimal Edge"/><br/><b>Minimal Edge</b><br/>Horas e minutos empilhados.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/previews/fitness.svg" width="220" alt="Fitness Ring"/><br/><b>Fitness Ring</b><br/>Estilo esportivo com indicadores de saúde.</td>
+<td align="center"><img src="docs/previews/elegant.svg" width="220" alt="Elegant Analog"/><br/><b>Elegant Analog</b><br/>Analógico clássico com acabamento dourado.</td>
+<td></td>
+</tr>
+</table>
+
+> As imagens são prévias conceituais em SVG, com dados ilustrativos. Não são capturas do emulador ou do relógio físico. A aparência final pode variar. O Classic 9 é uma criação independente inspirada na referência visual, não um mostrador oficial Samsung.
 
 ## Download
 
-**Última versão com compilação e validação WFF confirmadas: v1.2, build 43 (inclui revisão da complicação de estresse).**
+**Última coleção com compilação e validação WFF confirmadas: v2.0, build 54 — cinco de cinco mostradores aprovados.**
 
-[Baixar artefato v1.2 (ZIP com APK)](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/runs/49690596324/artifacts/16949809517) · [Logs da validação](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/runs/49690596324/job/153063019432)
+[Baixar Collection 2.0 (ZIP com cinco APKs)](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/runs/49695820785/artifacts/16952756831) · [Logs da validação dos cinco mostradores](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/runs/49695820785/job/153080669342)
 
 Os artefatos do Actions têm validade limitada e podem exigir login no GitHub. Consulte [as execuções recentes](https://github.com/mariojaa/Galaxy-Depth-Pro/actions) se o link expirar. São builds de depuração, não uma distribuição oficial da Samsung ou da Play Store.
 
@@ -34,17 +51,21 @@ O projeto usa Watch Face Format 2, API mínima 34 e espaço lógico circular de 
 
 ## Instalação por ADB
 
-1. Extraia o APK do ZIP no computador.
+1. Extraia os cinco APKs do ZIP no computador.
 2. No relógio, habilite as opções de desenvolvedor e a depuração sem fio (em uma rede confiável).
 3. Use o Android SDK Platform Tools e os endereços/portas apresentados pelo relógio.
    
    ```sh
    adb pair IP_DO_RELOGIO:PORTA_DE_PAREAMENTO
    adb connect IP_DO_RELOGIO:PORTA_DE_DEPURACAO
-   adb install -r Galaxy-Depth-Pro.apk
+   adb install -r Galaxy-depth.apk
+   adb install -r Galaxy-classic.apk
+   adb install -r Galaxy-minimal.apk
+   adb install -r Galaxy-fitness.apk
+   adb install -r Galaxy-elegant.apk
    ```
 
-4. Selecione Galaxy Depth Pro na lista de mostradores. Se ocorrer incompatibilidade de assinatura, desinstale a versão anterior antes de instalar (isso pode apagar a personalização).
+4. Selecione o mostrador desejado na lista do relógio. Os cinco possuem identificadores independentes. Se ocorrer incompatibilidade de assinatura, desinstale a versão anterior antes de instalar (isso pode apagar a personalização).
 5. Desative a depuração quando terminar.
 
 ## Personalização
@@ -77,6 +98,8 @@ O GitHub Actions gera os recursos PNG, executa o validador oficial WFF 2 e publi
 - `app/src/main/res/raw/watchface.xml`: layout e configurações WFF.
 - `app/src/main/res/values/strings.xml`: rótulos.
 - `tools/generate_icons.py`: geração de recursos PNG sombreados.
+- `tools/generate_collection.py`: geração dos quatro layouts adicionais.
+- `docs/previews/`: cinco imagens conceituais em SVG.
 - `.github/workflows/build.yml`: CI e artefatos.
 
 ## Histórico
@@ -87,11 +110,12 @@ O GitHub Actions gera os recursos PNG, executa o validador oficial WFF 2 e publi
 | 1.0 | Seis coroas, 30 cores, profundidade |
 | 1.1 | Recursos PNG de alta resolução |
 | 1.2 | Coração, animação por BPM, associação de ícones ao fornecedor e expansão dos marcadores |
-| Em desenvolvimento | Seleção de complicações com valor de estresse e testes em diferentes tamanhos |
+| 2.0 (build 54) | Coleção de cinco mostradores, Classic 9 com ponteiro flutuante, medidor condicional de estresse e validação individual |
 
 ## Testes e próximos passos
 
-- [x] Compilação e validação WFF 2 da v1.2.
+- [x] Compilação e validação WFF 2 dos cinco mostradores da coleção 2.0.
+- [x] Galeria de prévias conceituais SVG.
 - [ ] Confirmar a revisão do slot de estresse no Galaxy Watch 7.
 - [ ] Validar preenchimento e legibilidade em diferentes telas circulares.
 - [ ] Verificar animação cardíaca e consumo em AOD.
