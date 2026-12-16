@@ -60,7 +60,7 @@ for kind in ("steps","sun","calendar","battery","heart"):
     gray.save(OUT/f"depth_{kind}_mono.png",optimize=True)
 
 # High-resolution rounded analog hands for the recessed Classic dial.
-for name,w,h in (("classic_hour",96,416),("classic_minute",88,740)):
+for name,w,h in (("classic_hour",96,792),("classic_minute",88,740)):
     im=Image.new("RGBA",(w,h)); d=ImageDraw.Draw(im)
-    d.rounded_rectangle((2,2,w-3,h-3),radius=w//2-2,fill=(255,255,255,255))
+    d.rounded_rectangle((2,2,w-3, (150 if name=="classic_hour" else h-3)),radius=w//2-2,fill=(255,255,255,255))
     im.save(OUT/(name+".png"),optimize=True)
