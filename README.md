@@ -8,9 +8,9 @@ Mostrador híbrido personalizável para Wear OS, desenvolvido por Mario Araujo, 
 
 ## Download
 
-**Última versão com compilação e validação WFF confirmadas: v1.2.**
+**Última versão com compilação e validação WFF confirmadas: v1.2, build 43 (inclui revisão da complicação de estresse).**
 
-[Baixar artefato v1.2 (ZIP com APK)](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/runs/49689536626/artifacts/16948788114) · [Logs da validação](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/runs/49689536626/job/153059380637)
+[Baixar artefato v1.2 (ZIP com APK)](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/runs/49690596324/artifacts/16949809517) · [Logs da validação](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/runs/49690596324/job/153063019432)
 
 Os artefatos do Actions têm validade limitada e podem exigir login no GitHub. Consulte [as execuções recentes](https://github.com/mariojaa/Galaxy-Depth-Pro/actions) se o link expirar. São builds de depuração, não uma distribuição oficial da Samsung ou da Play Store.
 
@@ -49,7 +49,7 @@ Mantenha pressionado o mostrador e abra Personalizar. Selecione a cor, a coroa e
 
 ### Estresse e frequência cardíaca
 
-O mostrador não mede estresse diretamente. Ele depende da complicação do Samsung Health. A revisão posterior à v1.2 restringe o espaço direito a tipos que podem transportar texto ou valor numérico, evitando aceitar o tipo exclusivamente de ícone. Se o fornecedor não expuser uma leitura, não há como recuperar o número apenas pelo XML WFF. Verifique a medição no Samsung Health e selecione novamente a complicação. Nenhum valor fictício deve ser exibido.
+O mostrador não mede estresse diretamente. Ele depende da complicação do Samsung Health. A revisão 43 da v1.2 restringe o espaço direito a tipos que podem transportar texto ou valor numérico, evitando aceitar o tipo exclusivamente de ícone. Se o fornecedor não expuser uma leitura, não há como recuperar o número apenas pelo XML WFF. Verifique a medição no Samsung Health e selecione novamente a complicação. Nenhum valor fictício deve ser exibido.
 
 A frequência cardíaca depende dos dados do sistema e das permissões/configurações do relógio. A animação é ilustrativa. Não é um dispositivo médico.
 
