@@ -46,10 +46,10 @@ for name in ("classic","minimal","fitness","elegant"):
             configs.remove(c)
     if name=="classic":
         # Reference: broad recessed graphite dial, no minute ticks or digital clock.
-        for r in range(216,112,-2):
-            v=round(11+43*(216-r)/104)
+        for r in range(216,134,-2):
+            v=round(11+43*(216-r)/82)
             disc(scene,r,"#%02x%02x%02x"%(v,v,v))
-        disc(scene,113,"#202020")
+        disc(scene,134,"#202020")
         scene.append(move(slots["3"],91,215))
         scene.append(move(slots["1"],156,286))
         p=part(scene,"PartText",x=252,y=206,width=92,height=24)
@@ -59,7 +59,7 @@ for name in ("classic","minimal","fitness","elegant"):
         f=part(part(p,"Text",align="CENTER"),"Font",family="SYNC_TO_DEVICE",size=27,color="#FFFFFF")
         t=part(f,"Template");t.text="%s";part(t,"Parameter",expression="[DAY]")
         for h in analog.iter("HourHand"):
-            h.attrib.update(resource="classic_hour",x="204",y="112",width="24",height="104",pivotX="0.5",pivotY="1",tintColor="[CONFIGURATION.theme.0]")
+            h.attrib.update(resource="classic_hour",x="204",y="18",width="24",height="198",pivotX="0.5",pivotY="1",tintColor="[CONFIGURATION.theme.0]")
         for h in analog.iter("MinuteHand"):
             h.attrib.update(resource="classic_minute",x="205",y="31",width="22",height="185",pivotX="0.5",pivotY="1",tintColor="[CONFIGURATION.theme.0]")
         for h in seconds.iter("SecondHand"):
