@@ -1,10 +1,14 @@
-# Galaxy Depth Pro
+# Galaxy Depth Collection
 
 Mostrador híbrido personalizável para Wear OS, desenvolvido por Mario Araujo, com foco no Galaxy Watch 7 e em um visual de profundidade inspirado em relógios clássicos.
 
 [![Build](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/workflows/build.yml/badge.svg)](https://github.com/mariojaa/Galaxy-Depth-Pro/actions/workflows/build.yml)
 ![WFF](https://img.shields.io/badge/Watch%20Face%20Format-2-blue)
 ![Android](https://img.shields.io/badge/Android-API%2034%2B-green)
+
+## Collection 2.0 — em desenvolvimento
+
+Cinco APKs independentes, instaláveis lado a lado: Galaxy Depth Pro, Galaxy Classic, Minimal Edge, Fitness Ring e Elegant Analog. Classic é um design original inspirado no estilo Samsung, não uma reprodução oficial. O CI gera e valida todos os XMLs antes de empacotar os cinco APKs. A aprovação estrutural não equivale à renderização física.
 
 ## Download
 
@@ -60,10 +64,11 @@ Requisitos: JDK 17, Gradle 8.9, Android SDK 35, Python 3 e Pillow.
 ```sh
 python3 -m pip install Pillow
 python3 tools/generate_icons.py
+python3 tools/generate_collection.py
 gradle :app:assembleDebug
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk`.
+APKs da coleção: `app/build/outputs/apk/<flavor>/debug/app-<flavor>-debug.apk`.
 
 O GitHub Actions gera os recursos PNG, executa o validador oficial WFF 2 e publica o APK somente quando a saída contém PASSED e não contém FAILED ou SEVERE. A validação estrutural não substitui teste de renderização, consumo ou sensores.
 
@@ -96,3 +101,7 @@ O GitHub Actions gera os recursos PNG, executa o validador oficial WFF 2 e publi
 
 Projeto independente de Mario Araujo. Galaxy Watch e Samsung Health são marcas de seus respectivos proprietários. Sem vínculo oficial com Samsung ou Google.
 
+
+## Testes em emulador
+
+No Android Studio, crie dispositivos Wear OS circulares pequenos e grandes no Device Manager, com imagem de sistema compatível com WFF 2 (Wear OS 5 / API 34 ou posterior). Instale os APKs via ADB. Use os controles de sensores do emulador para dados sintéticos quando disponíveis. O emulador genérico não comprova a integração proprietária Samsung Health nem o estresse real. Teste os cinco layouts, margens, AOD, personalização e frequência cardíaca no hardware de referência antes de marcar como concluído.
