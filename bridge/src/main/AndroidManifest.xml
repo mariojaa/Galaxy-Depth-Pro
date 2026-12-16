@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<uses-permission android:name="com.samsung.android.wear.shealth.healthdataprovider.permission.READ"/>
+<queries><provider android:authorities="com.samsung.android.wear.shealth.healthdataprovider"/></queries>
+<application android:label="Delphi Health Bridge" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+<activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
+</application></manifest>
